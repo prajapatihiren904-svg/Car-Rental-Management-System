@@ -1,0 +1,511 @@
+import java.util.Scanner;
+
+// ================= ABSTRACT USER =================
+abstract class User
+{
+    String username;
+    String password;
+
+    User(String u, String p)
+    {
+        username = u;
+        password = p;
+    }
+
+    abstract void showMenu();
+}
+
+// ================= ADMIN =================
+class Admin extends User
+{
+
+    Admin(String u, String p)
+    {
+        super(u, p);
+    }
+
+    @Override
+    void showMenu()
+    {
+        System.out.println("\nADMIN LOGIN SUCCESSFUL : " + username);
+    }
+}
+
+// ================= CUSTOMER =================
+class Customer extends User
+{
+
+    int bookedCarId = -1;
+    int bookedDays = 0;
+    int selectedCarId = -1;
+
+    Customer(String u, String p)
+    {
+        super(u, p);
+    }
+
+    @Override
+    void showMenu()
+    {
+        System.out.println("\nCUSTOMER LOGIN SUCCESSFUL : " + username);
+    }
+}
+
+// ================= CAR =================
+class Car
+{
+
+    int id;
+    String name;
+    int pricePerDay;
+    boolean available = true;
+    String bookedBy = "None";
+
+    static final int SECURITY_DEPOSIT = 3000;
+    static final int FUEL_PENALTY = 1000;
+
+    Car(int id, String name, int price)
+    {
+        this.id = id;
+        this.name = name;
+        this.pricePerDay = price;
+    }
+
+    boolean isExpensive()
+    {
+        return pricePerDay >= 5000;
+    }
+
+    void display()
+    {
+        System.out.println(id + "\t" + name + "\t₹" + pricePerDay +
+                "\t" + (available ? "Available" : "Booked by " + bookedBy));
+    }
+
+    void details()
+    {
+        System.out.println("\n----- CAR DETAILS -----");
+        System.out.println("Car ID           : " + id);
+        System.out.println("Car Name         : " + name);
+        System.out.println("Rent / Day       : ₹" + pricePerDay);
+        System.out.println("Security Deposit : ₹" + SECURITY_DEPOSIT);
+        System.out.println("Fuel Policy      : Full to Full");
+        System.out.println("Fuel Penalty     : ₹" + FUEL_PENALTY);
+        System.out.println("Late Fee         : ₹" + pricePerDay + " / extra day");
+        if (isExpensive())
+            System.out.println("Special Offer    : 10% Discount");
+        System.out.println("Status           : " + (available ? "Available" : "Booked"));
+    }
+}
+
+// ================= MAIN APPLICATION =================
+public class CarRentalApp
+{
+
+    static Scanner sc = new Scanner(System.in);
+
+    static Admin[] admins = {
+            new Admin("ADMIN1", "111"),
+            new Admin("ADMIN2", "222"),
+            new Admin("ADMIN3", "333")
+    };
+
+    static Customer[] customers = new Customer[20];
+    static int customerCount = 0;
+    static int loggedCustomer = -1;
+
+    static Car[] cars = new Car[50];
+    static int carCount = 0;
+
+    // ================= SAFE INPUT =================
+    static int safeInt()
+    {
+        while (true) {
+
+            String input = sc.next();
+
+            if (input.length() == 1 && input.charAt(0) >= '0' && input.charAt(0) <= '9')
+            {
+                return input.charAt(0) - '0';
+            }
+            else
+            {
+                System.out.print("Invalid input!! Enter Valid Choice : ");
+            }
+        }
+    }
+
+    static boolean validCarId(int id)
+
+    {
+        return id >= 1 && id <= carCount;
+    }
+
+    // ================= MAIN =================
+    public static void main(String[] args)
+    {
+        System.out.println();
+        System.out.println();
+        System.out.println("******** WELCOME TO CAR RENTAL APPLICATION ********");
+
+        addCar("Swift", 1200);
+        addCar("Creta", 2500);
+        addCar("BMW X5", 6000);
+        addCar("Audi Q7", 6500);
+        addCar("Thar", 7500);
+        addCar("Mercedes",9500);
+
+        int ch;
+        do {
+            System.out.println();
+            System.out.println("1. Admin Login");
+            System.out.println("2. Customer Register");
+            System.out.println("3. Customer Login");
+            System.out.println("4. Exit");
+            System.out.println();
+            System.out.print("Choice: ");
+            ch = safeInt();
+
+            switch (ch)
+            {
+                case 1 -> adminLogin();
+                case 2 -> registerCustomer();
+                case 3 -> customerLogin();
+                case 4 -> System.out.println("********** THANKS FOR VISITING OUR APP **********");
+                default -> System.out.println("Invalid input! Enter Valid choice between 1-4 : ");
+            }
+        } while (ch != 4);
+    }
+
+    // ================= ADMIN =================
+    static void adminLogin()
+    {
+        System.out.print("Username: ");
+        String u = sc.next();
+        System.out.print("Password: ");
+        String p = sc.next();
+
+        for (Admin a : admins)
+        {
+            if (a.username.equals(u) && a.password.equals(p))
+            {
+                a.showMenu();
+                adminDashboard();
+                return;
+            }
+        }
+        System.out.println("Invalid Admin Credentials!");
+    }
+
+    static void adminDashboard()
+    {
+        int ch;
+        do {
+            System.out.println();
+            System.out.println("-------Admin Manu------  ");
+            System.out.println("\n1. Add Car");
+            System.out.println("2. Update Car Price");
+            System.out.println("3. Remove Car");
+            System.out.println("4. View Cars");
+            System.out.println("5. View Bookings");
+            System.out.println("6. Logout");
+            System.out.println();
+            System.out.print("Choice: ");
+            ch = safeInt();
+
+            switch (ch)
+            {
+                case 1 -> {
+                    System.out.print("Car Name: ");
+                    String n = sc.next();
+                    System.out.print("Price: ");
+                    int p = safeInt();
+                    if (p <= 0) return;
+                    addCar(n, p);
+                }
+                case 2 -> updateCar();
+                case 3 -> removeCar();
+                case 4 -> viewCars();
+                case 5 -> bookingDetails();
+                case 6 -> { return; }
+                default -> System.out.println("Invalid Choice!!!!");
+            }
+        } while (true);
+    }
+
+    // ================= CUSTOMER =================
+    static void registerCustomer()
+    {
+        System.out.print("Create Username: ");
+        String u = sc.next();
+        System.out.print("Create Password: ");
+        String p = sc.next();
+        customers[customerCount++] = new Customer(u, p);
+        System.out.println();
+        System.out.println("Registration Successful!");
+    }
+
+    static void customerLogin()
+    {
+        System.out.print("Username: ");
+        String u = sc.next();
+        System.out.print("Password: ");
+        String p = sc.next();
+
+        for (int i = 0; i < customerCount; i++)
+        {
+            if (customers[i].username.equals(u) && customers[i].password.equals(p))
+            {
+                loggedCustomer = i;
+                customers[i].showMenu();
+                customerDashboard();
+                return;
+            }
+        }
+        System.out.println("Invalid Login!");
+    }
+
+    static void customerDashboard()
+    {
+        int ch;
+        do {
+            System.out.println("\n1. View Cars");
+            System.out.println("2. Select Car");
+            System.out.println("3. Compare Cars");
+            System.out.println("4. Book Car");
+            System.out.println("5. Return Car");
+            System.out.println("6. Logout");
+            System.out.println();
+            System.out.print("Choice: ");
+            ch = safeInt();
+
+            switch (ch)
+            {
+                case 1 -> viewCars();
+                case 2 -> selectCar();
+                case 3 -> compareCar();
+                case 4 -> bookCar();
+                case 5 -> returnCar();
+                case 6 -> { return; }
+                default -> System.out.println("Invalid Choice!! Enter Valid Choice Between 1-6");
+            }
+        } while (true);
+    }
+
+    // ================= CAR METHODS =================
+    static void addCar(String name, int price)
+    {
+        cars[carCount] = new Car(carCount + 1, name, price);
+        carCount++;
+    }
+
+    static void viewCars()
+    {
+        System.out.println("\nID\tCar\t    Price\t  Status");
+        for (int i = 0; i < carCount; i++)
+            cars[i].display();
+    }
+
+    static void updateCar()
+    {
+        viewCars();
+        System.out.print("Car ID: ");
+        int id = safeInt();
+
+        if (!validCarId(id))
+            return;
+
+        System.out.print("New Price: ");
+        int p = safeInt();
+
+        if (p <= 0)
+            return;
+        cars[id - 1].pricePerDay = p;
+    }
+
+    static void removeCar()
+    {
+        viewCars();
+        System.out.print("Car ID: ");
+        int id = safeInt();
+        if (!validCarId(id))
+            return;
+        cars[id - 1] = cars[carCount - 1];
+        carCount--;
+    }
+
+    // ================= CUSTOMER FEATURES =================
+    static void selectCar()
+    {
+        Customer c = customers[loggedCustomer];
+        viewCars();
+
+        System.out.print("Enter Car ID: ");
+        int id = safeInt();
+        if (!validCarId(id))
+            return;
+
+        Car car = cars[id - 1];
+        if (!car.available)
+        {
+            System.out.println("Car already booked!");
+            return;
+        }
+
+        c.selectedCarId = id;
+        car.details();
+
+        System.out.print("\nBook this car? (1-Yes / 0-No): ");
+        int choice = safeInt();
+
+        if (choice == 1) {
+            bookCar();
+        }
+    }
+
+    static void compareCar()
+    {
+        Customer c = customers[loggedCustomer];
+        if (c.selectedCarId == -1)
+        {
+            System.out.println("Select a Car First");
+            return;
+        }
+
+        System.out.print("Compare with Car ID: ");
+        int id = safeInt();
+        if (!validCarId(id) || id == c.selectedCarId)
+            return;
+
+        cars[c.selectedCarId - 1].details();
+        cars[id - 1].details();
+
+        if (!cars[id - 1].available)
+        {
+            System.out.println("Compared car already booked!");
+            return;
+        }
+
+        System.out.print("\nBook COMPARED car? (1-Yes / 0-No): ");
+        int choice = safeInt();
+
+        if (choice == 1)
+        {
+            c.selectedCarId = -1;
+            bookComparedCar(id);
+        }
+    }
+
+    static void bookComparedCar(int carId)
+    {
+        Customer cust = customers[loggedCustomer];
+        Car car = cars[carId - 1];
+
+        System.out.print("Booking Days: ");
+        int days = safeInt();
+        if (days <= 0) return;
+
+        int base = days * car.pricePerDay;
+        int discount = car.isExpensive() ? base * 10 / 100 : 0;
+        int total = base - discount + Car.SECURITY_DEPOSIT;
+
+        System.out.println("\nBase Rent : " + base);
+        System.out.println("Discount : " + discount);
+        System.out.println("Deposit  : " + Car.SECURITY_DEPOSIT);
+        System.out.println("Total Pay: " + total);
+
+        paymentProcess(total);
+
+        car.available = false;
+        car.bookedBy = cust.username;
+
+        cust.bookedCarId = car.id;
+        cust.bookedDays = days;
+
+        System.out.println("Compared Car Booking Confirmed!");
+    }
+
+    static void bookCar()
+    {
+        Customer cust = customers[loggedCustomer];
+        if (cust.selectedCarId == -1)
+        {
+            System.out.println("No Car Selected !!");
+            return;
+        }
+
+        Car car = cars[cust.selectedCarId - 1];
+        if (!car.available)
+        {
+            System.out.println("Car Already booked !");
+            return;
+        }
+
+        System.out.print("Booking Days: ");
+        int days = safeInt();
+        if (days <= 0) return;
+
+        int base = days * car.pricePerDay;
+        int discount = car.isExpensive() ? base * 10 / 100 : 0;
+        int total = base - discount + Car.SECURITY_DEPOSIT;
+
+        System.out.println("\nBase Rent  : "+base);
+        System.out.println("Discount  : "+discount);
+        System.out.println("Deposit  : "+Car.SECURITY_DEPOSIT);
+        System.out.println("Total Pay  : "+total);
+
+        paymentProcess(total);
+
+        car.available = false;
+        car.bookedBy = cust.username;
+        cust.bookedCarId = car.id;
+        cust.bookedDays = days;
+        cust.selectedCarId = -1;
+
+        System.out.println("Booking Confirmed!");
+    }
+
+    static void paymentProcess(int amount)
+    {
+        int p;
+        do {
+            System.out.print("Payment (1-Cash 2-UPI 3-Card): ");
+            p = safeInt();
+        } while (p < 1 || p > 3);
+        System.out.println("Payment Successful ₹" + amount);
+    }
+
+    static void returnCar()
+    {
+        Customer cust = customers[loggedCustomer];
+        if (cust.bookedCarId == -1) return;
+
+        Car car = cars[cust.bookedCarId - 1];
+
+        System.out.print("Actual Days: ");
+        int actual = safeInt();
+        System.out.print("Fuel Full? (0. YES /1. NO): ");
+        int fuel = safeInt();
+        System.out.print("Damage (0. NO /1. MINOR /2. MAJOR): ");
+        int dmg = safeInt();
+
+        int extra = actual > cust.bookedDays ? (actual - cust.bookedDays) * car.pricePerDay : 0;
+        int fine = (fuel == 0 ? Car.FUEL_PENALTY : 0) + (dmg == 1 ? 1500 : dmg == 2 ? 4000 : 0);
+
+        car.available = true;
+        car.bookedBy = "None";
+        cust.bookedCarId = -1;
+
+        System.out.println("TOTAL DUE: ₹" + (extra + fine));
+    }
+
+    static void bookingDetails()
+    {
+        System.out.println("        Booked Cars :");
+        for (int i = 0; i < carCount; i++)
+        {
+            if (!cars[i].available)
+                cars[i].display();
+        }
+    }
+}
